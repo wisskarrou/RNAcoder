@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use RNAcoder, please cite it as below."
+title: "RNAcoder: Tokenizing RNA Structure with Local All-Atom Autoencoders"
+type: software
+authors:
+  - family-names: Karroucha
+    given-names: Wissam
+  - family-names: Mallet
+    given-names: Vincent
+license: MIT
+repository-code: "https://github.com/wisskarrou/RNAcoder"
+url: "https://wisskarrou.github.io/RNAcoder-site/"
+date-released: "2026-11-24"
+keywords:
+  - RNA
+  - 3D structure
+  - representation learning
+  - graph neural network

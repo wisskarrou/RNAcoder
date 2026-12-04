@@ -1,0 +1,32 @@
+results/
+src/RNAcoder/evaluation/__pycache__/
+**/__pycache__/
+# outputs of the README quickstart
+examples/graphs/
+examples/datasets/
+examples/embeddings/
+# cache written by latent_space_analysis/isostericity/plot_isostericity_evolution.py
+latent_space_analysis/isostericity/all_vs_all_cosine_cache/
+latent_space_analysis/isostericity/all_vs_all_idi.npz
+latent_space_analysis/isostericity/idi_ks_stats.json
+# per-model cosine caches (the released model's cache is tracked)
+latent_space_analysis/isostericity/aligned_cosine_cache/*
+!latent_space_analysis/isostericity/aligned_cosine_cache/rnacoder_basepair_5A_dim64.npy
+
+# data release (Zenodo), unzipped into data/
+data/
+
+# run outputs
+embeddings/
+reconstructions/
+cif_reconstructions/
+dashboard/
+scores/
+tables/
+runs/
+wandb/
+# checkpoints of your own training runs (the released ones are tracked)
+checkpoints/*/*
+!checkpoints/residues/rnacoder_residue_5A_dim32/
+!checkpoints/base_pairs/rnacoder_basepair_5A_dim64/
+!checkpoints/backbone/rnacoder_dinucleotide_5A_dim64/

@@ -1,0 +1,64 @@
+[project]
+
+name = "RNAcoder"
+readme = "README.md"
+version="3.3.10"
+authors=[
+    {name="Wissam Karroucha", email="wissam.karroucha@minesparis.psl.eu"},
+    {name="Vincent Mallet", email="vincent.mallet@minesparis.psl.eu"}
+	]
+keywords = ["RNA", "3D", "graph neural network"]
+description = "RNAcoder: Tokenizing RNA Structure with Local All-Atom Autoencoders"
+
+requires-python = ">=3.7"
+license = { text = "MIT License" }
+
+dependencies = [
+    "biopython",
+    "networkx",
+    "numpy",
+    "rdkit",
+    "requests",
+    "scikit-learn",
+    "seaborn",
+    "torch",
+    "torchdata",
+    "tqdm",
+]
+
+
+[project.urls]
+"GitHub" = "https://github.com/wisskarrou/RNAcoder"
+
+
+[tool.pytest.ini_options]
+
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+show-fixes = true
+
+
+[tool.ruff.format]
+quote-style = "double"  # Same as Black
+indent-style = "space"
+
+[tool.ruff.lint]
+# Rules - targeting Pylint-like strictness
+select = [
+    "ALL"
+]
+ignore = [
+    "ANN",  # Type annotations - might be too strict if you're not fully typed
+]
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pylint]
+max-branches = 12
+max-statements = 50
+max-args = 5
+max-locals = 15

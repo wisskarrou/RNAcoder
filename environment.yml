@@ -1,0 +1,22 @@
+name: rnacoder
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  # Scientific stack (conda-forge builds are more reliable for these)
+  - rdkit>=2025.3
+  - numpy>=2.4,<2.5
+  - scipy>=1.17
+  - scikit-learn>=1.6
+  - networkx>=3.4
+  - biopython>=1.84
+  - seaborn>=0.13
+  - tqdm>=4.67
+  - bidict>=0.23
+  - pymol-open-source=3.1.0    # headless rendering via `pymol -c`
+  - cd-hit=4.8.1
+  # The rest (torch, PyG, rnaglib, schnetpack, nequip) are installed
+  # via setup_env.sh because they require CUDA-specific wheel indices.

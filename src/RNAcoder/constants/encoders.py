@@ -1,0 +1,1 @@
+graph_based_encoders = ["painn", "egnn", "equiformerv3"]
