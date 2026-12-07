@@ -16,3 +16,18 @@ keywords:
   - 3D structure
   - representation learning
   - graph neural network
+preferred-citation:
+  type: article
+  title: "RNAcoder: Tokenizing RNA Structure with Local All-Atom Autoencoders"
+  authors:
+    - family-names: Karroucha
+      given-names: Wissam
+    - family-names: Mallet
+      given-names: Vincent
+  year: 2026
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.07777"
+      description: "arXiv preprint (q-bio.BM)"
+  url: "https://arxiv.org/abs/2612.07777"

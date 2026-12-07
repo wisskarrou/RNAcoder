@@ -9,6 +9,14 @@
 
 **Pretrained all-atom tokens for every residue, base pair and dinucleotide of an RNA 3D structure, ready to use as node and edge features in graph neural networks.**
 
+<p align="center">
+<a href="https://arxiv.org/abs/2612.07777"><b>Paper</b></a> ·
+<a href="https://arxiv.org/pdf/2612.07777"><b>PDF</b></a> ·
+<a href="https://wisskarrou.github.io/RNAcoder-site/"><b>Interactive explorer</b></a> ·
+<a href="https://zenodo.org/records/24714110"><b>Data</b></a>
+</p>
+
+[![arXiv](https://img.shields.io/badge/arXiv-2612.07777-b31b1b.svg)](https://arxiv.org/abs/2612.07777)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Data: Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.24714110.svg)](https://zenodo.org/records/24714110)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](setup_env.sh)
@@ -354,14 +362,17 @@ Code style: `ruff check src/` and `ruff format src/`.
 
 ## Citation
 
-If you use RNAcoder, please cite:
+If you use RNAcoder, please cite our [preprint](https://arxiv.org/abs/2612.07777):
 
 ```bibtex
-@software{karroucha2026rnacoder,
-  author = {Karroucha, Wissam and Mallet, Vincent},
-  title  = {{RNAcoder}: Tokenizing {RNA} Structure with Local All-Atom Autoencoders},
-  year   = {2026},
-  url    = {https://github.com/wisskarrou/RNAcoder}
+@misc{karroucha2026rnacoder,
+  title         = {{RNAcoder}: Tokenizing {RNA} Structure with Local All-Atom Autoencoders},
+  author        = {Karroucha, Wissam and Mallet, Vincent},
+  year          = {2026},
+  eprint        = {2612.07777},
+  archivePrefix = {arXiv},
+  primaryClass  = {q-bio.BM},
+  url           = {https://arxiv.org/abs/2612.07777}
 }
 ```
 
