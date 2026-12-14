@@ -64,6 +64,30 @@ def _base_pair_edges(rna_graph) -> list[tuple[str, str, dict]]:
     lw_of = consistent_base_pair_labels(labels)
     return [(u, v, {"LW": lw}) for (u, v), lw in lw_of.items()]
 
+
+def _residue_candidates(rna_graph) -> list[tuple[str, str | None, dict]]:
+    """Candidate samples of the ``residues`` dataset, as ``(residue, downstream_neighbour, data)`` tuples.
+
+    Residues with an outgoing B35 edge (to their 3' neighbour) come first, in the graph's edge order
+    -- exactly the samples, and the order, of the former B35-edge enumeration -- with that edge's data
+    and the neighbour as second element (the "backbone" residue frame takes its z-axis from the
+    neighbour's P). Every other residue of the graph (a chain's 3'-terminal residue, the residue
+    before a chain break, an isolated residue) follows, in the graph's node order, with ``None`` as
+    neighbour (so every residue is a candidate at least once): a residue sample only holds the residue's own atoms, so the neighbour is needed only
+    when the canonicalization frame needs it, and these residues are no longer dropped otherwise.
+    """
+    candidates = []
+    covered = set()
+    for u, v, d in rna_graph.edges(data=True):
+        if d.get("LW") == "B35":
+            candidates.append((u, v, d))
+            covered.add(u)
+    for n in rna_graph.nodes():
+        if n not in covered:
+            candidates.append((n, None, {}))
+    return candidates
+
+
 class ResiduePairDataset(Dataset):
     """This class is the main object to hold base pair data, and is compatible with Pytorch Dataset.
 
@@ -574,6 +598,10 @@ class ResiduePairDataset(Dataset):
             elif pair_type == "base_pairs":
                 # one sample per directed pair, both directions labelled with mirror LW families
                 edge_iterable = _base_pair_edges(rna_graph)
+            elif pair_type == "residues":
+                # one candidate per residue, not per B35 edge: residues with no downstream
+                # B35 neighbour (3'-terminal, before a chain break) are kept too
+                edge_iterable = _residue_candidates(rna_graph)
             else:
                 edge_iterable = rna_graph.edges(data=True)
 
@@ -583,7 +611,7 @@ class ResiduePairDataset(Dataset):
                 is_backbone = lw in ("B35", "B53")
                 is_base_pair = lw in base_pair_labels
 
-                if pair_type in ["residues", "backbone"] and lw != "B35":
+                if pair_type == "backbone" and lw != "B35":
                     continue
 
                 elif pair_type == "base_pairs" and not is_base_pair:
@@ -593,34 +621,50 @@ class ResiduePairDataset(Dataset):
                 # within nucleotide_pair_threshold) by _get_nucleotide_pair_candidates
                 # above -- keep every one of them, annotated or not.
 
+                # residue_j is None for a "residues" candidate with no downstream B35 neighbour
                 residue_i, residue_j = edge[0], edge[1]
-                nt_i = rna_graph.nodes[residue_i].get("nt_full", None)
-                nt_j = rna_graph.nodes[residue_j].get("nt_full", None)
 
                 # discard self-pairs (if any)
                 if residue_i == residue_j:
                     continue
 
-                if self.nt_types != "all" and (nt_i not in self.nt_types or nt_j not in self.nt_types):
+                # Under nt_types="all" this whole dataset is graph-only (see skip_frame below).
+                skip_frame = self.nt_types == "all"
+                # Whether residue_j takes part in the sample: always for a pair, and for a
+                # "residues" sample (which holds residue_i's atoms only) just when its backbone
+                # frame needs residue_j's P for the z-axis. A residue whose sample doesn't need
+                # residue_j is thus neither dropped for lacking a downstream neighbour nor for
+                # that neighbour's type/atoms.
+                needs_j = pair_type != "residues" or (not skip_frame and self.frame_type == "backbone")
+                if needs_j and residue_j is None:
                     continue
 
+                nt_i = rna_graph.nodes[residue_i].get("nt_full", None)
+                nt_j = rna_graph.nodes[residue_j].get("nt_full", None) if needs_j else None
 
-                residue_pair_graph = rna_graph.subgraph([residue_i, residue_j]).copy()
+                if self.nt_types != "all" and (nt_i not in self.nt_types or (needs_j and nt_j not in self.nt_types)):
+                    continue
+
+                # The sample's subgraph holds residue_j only when the sample needs it, so that a
+                # residue sample's metadata (is_modified below) describes residue_i alone instead of
+                # also flagging a residue next to a modified neighbour.
+                pair_nodes = [residue_i, residue_j] if needs_j else [residue_i]
+                residue_pair_graph = rna_graph.subgraph(pair_nodes).copy()
                 node_i = residue_pair_graph.nodes[residue_i]
-                node_j = residue_pair_graph.nodes[residue_j]
+                node_j = residue_pair_graph.nodes[residue_j] if needs_j else {}
 
                 heavy_i = node_i.get("heavy_atoms", {})
                 heavy_j = node_j.get("heavy_atoms", {})
 
 
                 nt_type_i = rectify_nt_type(node_i)
-                nt_type_j = rectify_nt_type(node_j)
+                nt_type_j = rectify_nt_type(node_j) if needs_j else None
 
                 # nt_types="all" lets residues with no RNATOM37 entry through the filter above;
                 # rectify_nt_type returns None for these (and, defensively, for the rare known-type
                 # residue whose atom composition doesn't match any catalogued pattern either).
                 # Outside "all" mode this should not happen — skip rather than crash downstream.
-                if self.nt_types != "all" and (nt_type_i is None or nt_type_j is None):
+                if self.nt_types != "all" and (nt_type_i is None or (needs_j and nt_type_j is None)):
                     continue
 
                 # Under nt_types="all" this whole dataset is graph-only and usable only for
@@ -631,8 +675,7 @@ class ResiduePairDataset(Dataset):
                 # residue, not only ones whose type is unresolved. This also means a frame's
                 # atom requirements (e.g. "P" for the backbone frame's origin, missing at a
                 # chain's 5'-terminal residue) are no longer needed, so those residues can be
-                # embedded too instead of being silently dropped.
-                skip_frame = self.nt_types == "all"
+                # embedded too instead of being silently dropped. (skip_frame is set above.)
 
                 if skip_frame:
                     required_atoms_i = set()
